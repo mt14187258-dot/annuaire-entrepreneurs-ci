@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annuaire des Entrepreneurs de Côte d'Ivoire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Mise en page : une colonne étroite, formulaire en 7 étapes avec barre de progression */
+  :root {
+    --bg: #f6f7f4;
+    --surface: #ffffff;
+    --fg: #18241d;
+    --muted: #5d6b62;
+    --line: #d9dfd9;
+    --green: #0f6b3f;
+    --green-fg: #ffffff;
+    --orange: #d9730d;
+    --danger: #b3261e;
+    --ok-bg: #e4f3ea;
+    --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1713; --surface: #17211b; --fg: #e8efe9; --muted: #9db0a3;
+      --line: #2c3a31; --green: #3fbf7f; --green-fg: #08140d; --orange: #f2a04a;
+      --danger: #ff8a80; --ok-bg: #173324; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg);
+    font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 48px;
+  }
+  main { max-width: 560px; margin: 0 auto; }
+  header h1 {
+    font-family: var(--font-head); font-size: 1.6rem; line-height: 1.2;
+    margin: 0 0 6px; text-wrap: balance;
+  }
+  header p { margin: 0 0 18px; color: var(--muted); }
+  .bar { display: flex; gap: 4px; margin-bottom: 6px; }
+  .bar span { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+  .bar span.done { background: var(--green); }
+  .stepname { font-size: .85rem; color: var(--muted); margin-bottom: 14px; }
+  .stepname b { color: var(--fg); font-family: var(--font-head); font-size: 1.05rem; }
+  form { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 16px; }
+  .step { display: none; flex-direction: column; gap: 14px; min-width: 0; }
+  .step.on { display: flex; }
+  label { display: flex; flex-direction: column; gap: 5px; font-weight: 500; font-size: .95rem; min-width: 0; }
+  label small { font-weight: 400; color: var(--muted); }
+  input, select, textarea {
+    font: inherit; color: var(--fg); background: var(--bg);
+    border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; min-width: 0; width: 100%;
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--orange) 60%, transparent); outline-offset: 1px;
+  }
+  .checks { display: grid; gap: 8px; }
+  .check {
+    display: flex; flex-direction: row; align-items: center; gap: 10px;
+    border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--bg);
+    font-weight: 400;
+  }
+  .check input { width: 20px; height: 20px; flex: none; accent-color: var(--green); }
+  .row2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 480px) { .row2 { grid-template-columns: 1fr 1fr; } }
+  .nav { display: flex; gap: 10px; margin-top: 18px; }
+  button {
+    font: inherit; font-weight: 600; border-radius: 8px; padding: 12px 18px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface); color: var(--fg); flex: 1;
+  }
+  button.main { background: var(--green); color: var(--green-fg); border-color: var(--green); }
+  button[disabled] { opacity: .6; cursor: progress; }
+  .msg { margin-top: 14px; padding: 12px; border-radius: 8px; font-size: .95rem; display: none; }
+  .msg.err { display: block; border: 1px solid var(--danger); color: var(--danger); }
+  .msg.ok { display: block; background: var(--ok-bg); border: 1px solid var(--green); }
+  .note { font-size: .88rem; color: var(--muted); margin: 0; }
+  .done-box { text-align: center; padding: 26px 8px; display: none; }
+  .done-box h2 { font-family: var(--font-head); margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Annuaire des Entrepreneurs de Côte d'Ivoire</h1>
+    <p>Inscription gratuite. Faites connaître votre entreprise par région, ville et commune.</p>
+  </header>
+
+  <div class="bar" id="bar" aria-hidden="true"></div>
+  <div class="stepname" id="stepname"></div>
+
+  <form id="f" novalidate>
+    <!-- 1. Entrepreneur -->
+    <section class="step" data-title="Vous, l'entrepreneur">
+      <div class="row2">
+        <label for="nom">Nom <input id="nom" required autocomplete="family-name"></label>
+        <label for="prenoms">Prénoms <input id="prenoms" required autocomplete="given-name"></label>
+      </div>
+      <div class="row2">
+        <label for="sexe">Sexe
+          <select id="sexe"><option value="">Choisir</option><option value="M">Homme</option><option value="F">Femme</option></select>
+        </label>
+        <label for="naissance">Date de naissance <input id="naissance" type="date"></label>
+      </div>
+      <label for="niveau">Niveau d'étude
+        <select id="niveau">
+          <option value="">Choisir</option><option>Aucun</option><option>Primaire</option><option>Secondaire</option>
+          <option>BAC</option><option>BTS / DUT</option><option>Licence</option><option>Master</option><option>Doctorat</option>
+        </select>
+      </label>
+    </section>
+
+    <!-- 2. Entreprise -->
+    <section class="step" data-title="Votre entreprise">
+      <label for="ent_nom">Nom de l'entreprise ou de l'activité <input id="ent_nom" required></label>
+      <label for="ent_desc">Ce que vous faites <small>Produits ou services, en quelques phrases</small>
+        <textarea id="ent_desc"></textarea>
+      </label>
+      <label for="forme">Forme juridique
+        <select id="forme">
+          <option value="">Choisir</option><option>Entreprise individuelle</option><option>SARL</option><option>SA</option>
+          <option>Coopérative</option><option>Association</option><option>Pas encore formalisée</option>
+        </select>
+      </label>
+      <div class="row2">
+        <label for="rccm">Numéro RCCM <small>Si vous en avez un</small><input id="rccm"></label>
+        <label for="ent_date">Date de création <input id="ent_date" type="date"></label>
+      </div>
+      <div class="row2">
+        <label for="employes">Nombre d'employés <input id="employes" type="number" min="0" inputmode="numeric"></label>
+        <label for="web">Site web ou page <small>Facebook, Instagram...</small><input id="web" inputmode="url"></label>
+      </div>
+    </section>
+
+    <!-- 3. Localisation -->
+    <section class="step" data-title="Où êtes-vous ?">
+      <label for="region">Région <select id="region" required><option value="">Chargement...</option></select></label>
+      <div class="row2">
+        <label for="ville">Ville <input id="ville" required></label>
+        <label for="commune">Commune <input id="commune"></label>
+      </div>
+      <label for="quartier">Quartier <input id="quartier"></label>
+      <label for="adresse">Adresse de l'entreprise <small>Repère, rue, lot...</small><input id="adresse"></label>
+    </section>
+
+    <!-- 4. Secteur -->
+    <section class="step" data-title="Secteur d'activité">
+      <p class="note">Cochez un ou plusieurs secteurs.</p>
+      <div class="checks" id="secteurs"><p class="note">Chargement...</p></div>
+    </section>
+
+    <!-- 5. Contacts -->
+    <section class="step" data-title="Vos contacts et votre compte">
+      <label for="tel">Téléphone <input id="tel" type="tel" required inputmode="tel" autocomplete="tel"></label>
+      <label for="wa">WhatsApp <small>Si différent</small><input id="wa" type="tel" inputmode="tel"></label>
+      <label for="email">E-mail <input id="email" type="email" required autocomplete="email"></label>
+      <label for="mdp">Mot de passe <small>8 caractères minimum, pour modifier votre fiche plus tard</small>
+        <input id="mdp" type="password" minlength="8" required autocomplete="new-password">
+      </label>
+    </section>
+
+    <!-- 6. Partenariats -->
+    <section class="step" data-title="Ce que vous recherchez">
+      <div class="checks">
+        <label class="check" for="c_fin"><input type="checkbox" id="c_fin"> Un financement</label>
+        <label class="check" for="c_for"><input type="checkbox" id="c_for"> Des formations</label>
+        <label class="check" for="c_men"><input type="checkbox" id="c_men"> Un mentor ou un expert</label>
+        <label class="check" for="c_par"><input type="checkbox" id="c_par"> Des partenaires ou des clients</label>
+        <label class="check" for="c_emp"><input type="checkbox" id="c_emp"> Des employés qualifiés</label>
+      </div>
+      <label for="autres">Autres besoins <textarea id="autres"></textarea></label>
+    </section>
+
+    <!-- 7. Consentement -->
+    <section class="step" data-title="Consentement">
+      <p class="note">Votre fiche sera relue avant d'apparaître dans l'annuaire. Votre téléphone et votre e-mail ne sont jamais affichés publiquement.</p>
+      <label class="check" for="consent">
+        <input type="checkbox" id="consent" required>
+        J'accepte que le nom de mon entreprise, mon secteur et ma localisation soient publiés dans l'annuaire.
+      </label>
+    </section>
+
+    <div class="msg" id="msg" role="alert"></div>
+    <div class="nav">
+      <button type="button" id="prev">Précédent</button>
+      <button type="button" id="next" class="main">Suivant</button>
+    </div>
+  </form>
+
+  <div class="done-box" id="done">
+    <h2>Inscription reçue</h2>
+    <p>Merci. Votre fiche est en attente de validation. Elle apparaîtra dans l'annuaire une fois validée.</p>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var SUPABASE_URL = 'https://llcdvfbjavlvnarovzqt.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_tEb_sasvpNXO-CoFv0MYlw_FiLdM7J5';
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var bar = document.getElementById('bar');
+  var stepname = document.getElementById('stepname');
+  var msg = document.getElementById('msg');
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var cur = 0;
+
+  steps.forEach(function () { bar.appendChild(document.createElement('span')); });
+
+  function $(id) { return document.getElementById(id); }
+  function val(id) { var v = $(id).value.trim(); return v === '' ? null : v; }
+  function showMsg(text, kind) { msg.textContent = text; msg.className = 'msg ' + kind; }
+  function clearMsg() { msg.className = 'msg'; msg.textContent = ''; }
+
+  function render() {
+    steps.forEach(function (s, i) { s.classList.toggle('on', i === cur); });
+    Array.prototype.forEach.call(bar.children, function (b, i) { b.classList.toggle('done', i <= cur); });
+    stepname.innerHTML = '';
+    var b = document.createElement('b');
+    b.textContent = steps[cur].getAttribute('data-title');
+    stepname.appendChild(document.createTextNode('Étape ' + (cur + 1) + ' sur ' + steps.length + ' : '));
+    stepname.appendChild(b);
+    prev.style.visibility = cur === 0 ? 'hidden' : 'visible';
+    next.textContent = cur === steps.length - 1 ? "M'inscrire" : 'Suivant';
+    clearMsg();
+    window.scrollTo(0, 0);
+  }
+
+  function stepValid() {
+    var fields = steps[cur].querySelectorAll('input, select, textarea');
+    for (var i = 0; i < fields.length; i++) {
+      if (!fields[i].checkValidity()) { fields[i].reportValidity(); return false; }
+    }
+    if (cur === 3 && !document.querySelector('#secteurs input:checked')) {
+      showMsg('Choisissez au moins un secteur.', 'err');
+      return false;
+    }
+    return true;
+  }
+
+  prev.addEventListener('click', function () { if (cur > 0) { cur--; render(); } });
+  next.addEventListener('click', function () {
+    if (!stepValid()) return;
+    if (cur < steps.length - 1) { cur++; render(); } else { submit(); }
+  });
+
+  // Listes de référence
+  sb.from('regions').select('id,nom').order('nom').then(function (r) {
+    var sel = $('region');
+    sel.innerHTML = '<option value="">Choisir</option>';
+    if (r.error) { showMsg('Impossible de charger les régions. Vérifiez votre connexion.', 'err'); return; }
+    r.data.forEach(function (x) {
+      var o = document.createElement('option'); o.value = x.id; o.textContent = x.nom; sel.appendChild(o);
+    });
+  });
+  sb.from('secteurs').select('id,nom').order('id').then(function (r) {
+    var box = $('secteurs'); box.innerHTML = '';
+    if (r.error) { box.textContent = 'Impossible de charger les secteurs.'; return; }
+    r.data.forEach(function (x) {
+      var l = document.createElement('label'); l.className = 'check';
+      var c = document.createElement('input'); c.type = 'checkbox'; c.value = x.id;
+      l.appendChild(c); l.appendChild(document.createTextNode(' ' + x.nom)); box.appendChild(l);
+    });
+  });
+
+  function submit() {
+    next.disabled = true; prev.disabled = true;
+    showMsg('Envoi en cours...', 'ok');
+    var email = val('email'), mdp = $('mdp').value;
+    var uid = null;
+
+    sb.auth.signUp({ email: email, password: mdp }).then(function (r) {
+      if (r.error && !/already|registered/i.test(r.error.message)) throw r.error;
+      if (r.data && r.data.session && r.data.user && r.data.user.identities && r.data.user.identities.length) {
+        uid = r.data.user.id; return;
+      }
+      // Compte déjà existant, ou session non ouverte : tentative de connexion
+      return sb.auth.signInWithPassword({ email: email, password: mdp }).then(function (s) {
+        if (s.error) {
+          if (/confirm/i.test(s.error.message)) {
+            throw new Error("Votre adresse e-mail doit d'abord être confirmée. Ouvrez le message reçu, puis appuyez de nouveau sur « M'inscrire ».");
+          }
+          throw new Error('Cette adresse est déjà inscrite avec un autre mot de passe.');
+        }
+        uid = s.data.user.id;
+      });
+    }).then(function () {
+      var profil = {
+        id: uid, type: 'entrepreneur',
+        nom: val('nom'), prenoms: val('prenoms'), sexe: val('sexe'),
+        date_naissance: val('naissance'), niveau_etude: val('niveau'),
+        region_id: parseInt($('region').value, 10) || null,
+        ville_saisie: val('ville'), commune_saisie: val('commune'), quartier: val('quartier'),
+        telephone: val('tel'), whatsapp: val('wa'), email: email,
+        consentement_publication: $('consent').checked,
+        consentement_date: new Date().toISOString()
+      };
+      return sb.from('profils').upsert(profil).then(function (r) { if (r.error) throw r.error; });
+    }).then(function () {
+      return sb.from('entreprises').select('id').eq('profil_id', uid).limit(1);
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      var ent = {
+        profil_id: uid, nom: val('ent_nom'), description: val('ent_desc'),
+        forme_juridique: val('forme'), numero_rccm: val('rccm'), date_creation: val('ent_date'),
+        nombre_employes: $('employes').value === '' ? null : parseInt($('employes').value, 10),
+        site_web: val('web'), adresse: val('adresse'),
+        est_formalisee: !!val('rccm') || (val('forme') !== null && val('forme') !== 'Pas encore formalisée'),
+        cherche_financement: $('c_fin').checked, cherche_formation: $('c_for').checked,
+        cherche_mentorat: $('c_men').checked, cherche_partenaires: $('c_par').checked,
+        cherche_employes: $('c_emp').checked, autres_besoins: val('autres')
+      };
+      if (r.data && r.data.length) {
+        ent.id = r.data[0].id;
+        return sb.from('entreprises').update(ent).eq('id', ent.id).select('id').single();
+      }
+      return sb.from('entreprises').insert(ent).select('id').single();
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      var eid = r.data.id;
+      var ids = Array.prototype.map.call(document.querySelectorAll('#secteurs input:checked'), function (c) {
+        return { entreprise_id: eid, secteur_id: parseInt(c.value, 10) };
+      });
+      return sb.from('entreprise_secteurs').delete().eq('entreprise_id', eid).then(function () {
+        return sb.from('entreprise_secteurs').insert(ids);
+      });
+    }).then(function (r) {
+      if (r && r.error) throw r.error;
+      return sb.auth.signOut();
+    }).then(function () {
+      $('f').style.display = 'none'; bar.style.display = 'none'; stepname.style.display = 'none';
+      $('done').style.display = 'block';
+      window.scrollTo(0, 0);
+    }).catch(function (e) {
+      showMsg((e && e.message) ? e.message : "Une erreur est survenue. Réessayez.", 'err');
+      next.disabled = false; prev.disabled = false;
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
