@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annuaire des Entrepreneurs de Côte d'Ivoire</title>
+<meta name="claude:search" content="Page d'accueil de l'annuaire gratuit des entrepreneurs de Côte d'Ivoire. On y présente la plateforme, puis on s'inscrit ou on consulte l'annuaire par région, ville et commune. Fond clair, vert et orange.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* Mise en page : en-tête avec logo, présentation, deux boutons, trois missions, trois étapes */
+  :root {
+    --bg: #f6f7f4; --surface: #ffffff; --fg: #18241d; --muted: #5d6b62; --line: #d9dfd9;
+    --green: #0f6b3f; --green-fg: #ffffff; --orange: #d9730d; --hero: #e4f0e8;
+    --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1713; --surface: #17211b; --fg: #e8efe9; --muted: #9db0a3; --line: #2c3a31;
+      --green: #3fbf7f; --green-fg: #08140d; --orange: #f2a04a; --hero: #14261c; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 20px 40px;
+  }
+  main { max-width: 640px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .brand svg { width: 56px; height: 56px; flex: none; }
+  .brand span { font-family: var(--font-head); font-weight: 700; font-size: 1rem; line-height: 1.2; }
+  .hero { background: var(--hero); border-radius: 16px; padding: 22px 18px; margin-bottom: 22px; }
+  h1 { font-family: var(--font-head); font-size: 1.8rem; line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+  .hero p { margin: 0 0 18px; color: var(--muted); }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn { display: inline-block; text-decoration: none; font-weight: 600; border-radius: 10px; padding: 13px 18px; border: 1px solid var(--green); }
+  .btn.main { background: var(--green); color: var(--green-fg); }
+  .btn.alt { color: var(--green); background: var(--surface); }
+  .btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--orange) 60%, transparent); outline-offset: 2px; }
+  h2 { font-family: var(--font-head); font-size: 1.2rem; margin: 26px 0 10px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+  .card h3 { font-family: var(--font-head); font-size: 1.02rem; margin: 0 0 3px; }
+  .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+  ol.steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  ol.steps li { display: flex; gap: 12px; align-items: flex-start; }
+  ol.steps b { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--green); color: var(--green-fg); display: grid; place-items: center; font-size: .9rem; }
+  ol.steps span { min-width: 0; }
+  footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <svg viewBox="0 0 120 120" role="img" aria-label="Logo de l'annuaire">
+      <circle cx="60" cy="60" r="58" fill="#0f6b3f"/>
+      <path d="M60 16C42 16 29 29.500 29 46C29 69 60 102 60 102C60 102 91 69 91 46C91 29.500 78 16 60 16Z" fill="#f08a1c"/>
+      <circle cx="60" cy="46" r="20" fill="#ffffff"/>
+      <path d="M60 37L51 53L69 53Z" fill="none" stroke="#0f6b3f" stroke-width="2.500" stroke-linejoin="round"/>
+      <circle cx="60" cy="37" r="5" fill="#0f6b3f"/>
+      <circle cx="51" cy="53" r="5" fill="#0f6b3f"/>
+      <circle cx="69" cy="53" r="5" fill="#0f6b3f"/>
+    </svg>
+    <span>Annuaire des Entrepreneurs<br>de Côte d'Ivoire</span>
+  </div>
+
+  <section class="hero">
+    <h1>Faites connaître votre entreprise partout en Côte d'Ivoire</h1>
+    <p>Une plateforme gratuite qui recense les entrepreneurs par région, ville et commune, pour les relier à des clients, des partenaires, des experts et des talents.</p>
+    <div class="btns">
+      <a class="btn main" href="inscription.html">Je m'inscris</a>
+      <a class="btn alt" href="annuaire.html">Consulter l'annuaire</a>
+    </div>
+  </section>
+
+  <h2>Ce que fait la plateforme</h2>
+  <div class="card"><h3>Recenser</h3><p>Chaque entrepreneur présente son entreprise, son secteur et sa localité, du village à la grande ville.</p></div>
+  <div class="card"><h3>Mettre en relation</h3><p>Entrepreneurs, experts, mentors et investisseurs se trouvent plus facilement.</p></div>
+  <div class="card"><h3>Recruter</h3><p>Les entreprises trouvent des employés qualifiés, et les demandeurs d'emploi trouvent des opportunités.</p></div>
+
+  <h2>Comment s'inscrire</h2>
+  <ol class="steps">
+    <li><b>1</b><span>Remplissez la fiche en 7 étapes, gratuitement, depuis votre téléphone.</span></li>
+    <li><b>2</b><span>Votre fiche est relue par l'équipe avant d'être publiée.</span></li>
+    <li><b>3</b><span>Elle apparaît dans l'annuaire. Votre téléphone et votre e-mail ne sont jamais affichés publiquement.</span></li>
+  </ol>
+
+  <footer>Annuaire des Entrepreneurs de Côte d'Ivoire. Inscription gratuite.</footer>
+</main>
+</body>
+</html>
